@@ -1,0 +1,16 @@
+FROM python:3.12-slim
+WORKDIR /app
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+COPY requirements-mvp.txt ./
+RUN pip install --no-cache-dir httpx websockets watchdog pypdf python-docx openpyxl
+
+COPY opendlp/sensitive_analyze/entity_recognize/predefined_recognizer/rule_recognizer/resources/ ./opendlp/sensitive_analyze/entity_recognize/predefined_recognizer/rule_recognizer/resources/
+COPY dlp_engine/ ./dlp_engine/
+COPY agent/ ./agent/
+
+RUN mkdir -p /agent_data/state /agent_data/quarantine /agent_data/outbound /agent_data/usb
+
+ENTRYPOINT ["python", "-m", "agent.main"]

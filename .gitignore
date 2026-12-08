@@ -5,3 +5,9 @@ service/log/*
 dist/
 build/
 docs/build
+.venv/
+.pytest_cache/
+data/
+frontend/node_modules/
+frontend/dist/
+deploy/poc_demo_dirs/
