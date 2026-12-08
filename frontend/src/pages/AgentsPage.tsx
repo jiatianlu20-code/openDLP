@@ -195,11 +195,15 @@ export const AgentsPage: React.FC<Props> = ({ refreshSignal, onToast }) => {
                         </span>
                       </div>
                     </td>
-                    <td style={{ maxWidth: 200 }}>
+                    <td style={{ maxWidth: 220 }}>
                       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
                         {Object.keys(ag.channels_status || {}).length > 0 ? (
                           Object.entries(ag.channels_status).map(([k, v]) => (
-                            <span key={k} className="badge badge-info" style={{ fontSize: 11 }}>
+                            <span
+                              key={k}
+                              className="badge badge-info"
+                              style={{ fontSize: 11, whiteSpace: 'normal', wordBreak: 'break-all' }}
+                            >
                               {k}: {v}
                             </span>
                           ))
