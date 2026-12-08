@@ -1,0 +1,82 @@
+services:
+  dlp-server:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.server
+    container_name: dlp-server
+    ports:
+      - "8000:8000"
+    environment:
+      - DLP_JWT_SECRET=${DLP_JWT_SECRET:-dlp-poc-jwt-secret-change-in-prod-2026}
+      - DLP_BUNDLE_HMAC_SECRET=${DLP_BUNDLE_HMAC_SECRET:-dlp-bundle-hmac-signing-key-change-in-prod-2026}
+      # 生产环境切换 PostgreSQL 仅需取消下方注释：
+      # - DATABASE_URL=postgresql+psycopg://dlp:secret@postgres:5432/dlp
+    volumes:
+      - dlp_server_data:/app/data
+    restart: unless-stopped
+
+  poc-agent-finance:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.agent
+    container_name: dlp-agent-finance
+    depends_on:
+      - dlp-server
+    command:
+      - "--server"
+      - "http://dlp-server:8000"
+      - "--token"
+      - "poc-enroll-token-2026"
+      - "--hostname"
+      - "FIN-POC-ENDPOINT-01"
+      - "--user"
+      - "finance.wang"
+      - "--state-dir"
+      - "/agent_data/state"
+      - "--quarantine-dir"
+      - "/agent_data/quarantine"
+      - "--watch-dir"
+      - "/agent_data/outbound"
+      - "--usb-dir"
+      - "/agent_data/usb"
+      - "--no-clipboard"
+    volumes:
+      - ./poc_demo_dirs/finance_outbound:/agent_data/outbound
+      - ./poc_demo_dirs/finance_usb:/agent_data/usb
+      - ./poc_demo_dirs/finance_quarantine:/agent_data/quarantine
+      - agent_fin_state:/agent_data/state
+    restart: unless-stopped
+
+  poc-agent-rd:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.agent
+    container_name: dlp-agent-rd
+    depends_on:
+      - dlp-server
+    command:
+      - "--server"
+      - "http://dlp-server:8000"
+      - "--token"
+      - "poc-enroll-token-2026"
+      - "--hostname"
+      - "RD-POC-ENDPOINT-02"
+      - "--user"
+      - "dev.zhang"
+      - "--state-dir"
+      - "/agent_data/state"
+      - "--quarantine-dir"
+      - "/agent_data/quarantine"
+      - "--watch-dir"
+      - "/agent_data/outbound"
+      - "--no-clipboard"
+    volumes:
+      - ./poc_demo_dirs/rd_outbound:/agent_data/outbound
+      - ./poc_demo_dirs/rd_quarantine:/agent_data/quarantine
+      - agent_rd_state:/agent_data/state
+    restart: unless-stopped
+
+volumes:
+  dlp_server_data:
+  agent_fin_state:
+  agent_rd_state:
